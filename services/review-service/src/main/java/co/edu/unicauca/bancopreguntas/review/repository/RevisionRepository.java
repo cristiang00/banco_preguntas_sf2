@@ -25,8 +25,8 @@ public interface RevisionRepository extends JpaRepository<RevisionEntity, Long> 
 
     @Query("SELECT r FROM RevisionEntity r WHERE r.revisorId = :revisorId " +
            "AND (:estado IS NULL OR r.estado = :estado) " +
-           "AND (:competencia IS NULL OR LOWER(r.competencia) = LOWER(:competencia)) " +
-           "AND (:dificultad IS NULL OR LOWER(r.nivelDificultad) = LOWER(:dificultad))")
+           "AND (:competencia IS NULL OR LOWER(r.competencia) = LOWER(CAST(:competencia AS string))) " +
+           "AND (:dificultad IS NULL OR LOWER(r.nivelDificultad) = LOWER(CAST(:dificultad AS string)))")
     Page<RevisionEntity> findByRevisorIdWithFilters(
            @Param("revisorId") Long revisorId,
            @Param("estado") EstadoRevision estado,

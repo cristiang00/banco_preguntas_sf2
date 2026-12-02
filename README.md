@@ -297,10 +297,16 @@ banco_preguntas_sf2/
 
 | HU | Título | Estado |
 |----|--------|--------|
-| HU6 | Historial de revisiones y versión mejorada | ✅ Implementada y probada |
-| HU7 | Autenticación y autorización con Keycloak + Spring Security Resource Server | ✅ Implementada y probada |
-| HU8 | Arquitectura limpia (hexagonal) en `review-service` | ✅ Implementada y probada |
-| HU9 | Dockerización completa con Docker Compose | ✅ Configurada (evidencias de ejecución Docker pendientes en entorno con Docker Desktop) |
-| HU10 | Pruebas unitarias de clases de dominio y CI | ✅ Implementada y en verde |
-| HU11 | Documento de arquitectura PDF y README | ✅ Generado (pantallazos externos de Jira/Docker/Postman indicados en Sección 9) |
-| HU12 | Pendientes Sprint 2 (SMTP real, filtro estado BD, RabbitMQ) | ✅ Implementada y probada |
+| HU6 | Historial de revisiones y versión mejorada |  Implementada y probada |
+| HU7 | Autenticación y autorización con Keycloak + Spring Security Resource Server |  Implementada y probada |
+| HU8 | Arquitectura limpia (hexagonal) en `review-service` |  Implementada y probada |
+| HU9 | Dockerización completa con Docker Compose |  Configurada (evidencias de ejecución Docker pendientes en entorno con Docker Desktop) |
+| HU10 | Pruebas unitarias de clases de dominio y CI |  Implementada y en verde |
+| HU11 | Documento de arquitectura PDF y README |  Generado (pantallazos externos de Jira/Docker/Postman indicados en Sección 9) |
+| HU12 | Pendientes Sprint 2 (SMTP real, filtro estado BD, RabbitMQ) |  Implementada y probada |
+
+## interfaces web
+Swagger UI (API Gateway): http://localhost:8080/swagger-ui.html
+Keycloak: http://localhost:8089
+Mailpit (bandeja de correos SMTP): http://localhost:8025
+RabbitMQ Management: http://localhost:15672 (guest / guest)

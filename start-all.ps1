@@ -83,8 +83,13 @@ if ($Docker) {
     Write-Host " - Swagger UI:  http://localhost:8080/swagger-ui.html" -ForegroundColor White
     Write-Host " - RabbitMQ UI: http://localhost:15672 (guest/guest)" -ForegroundColor White
     if (-not $NoFrontend) {
+        $frontendJar = "$PSScriptRoot\frontend\target\frontend-2.0.0-SNAPSHOT.jar"
+        if (-not (Test-Path $frontendJar)) {
+            Write-Host "Compilando frontend JAR..." -ForegroundColor Yellow
+            & "$PSScriptRoot\mvnw.cmd" package -pl frontend -am -DskipTests
+        }
         Write-Host "Lanzando Cliente Frontend Desktop Swing..." -ForegroundColor Cyan
-        & java -jar "$PSScriptRoot\frontend\target\frontend-2.0.0-SNAPSHOT.jar"
+        & java -jar $frontendJar
     }
     exit 0
 }

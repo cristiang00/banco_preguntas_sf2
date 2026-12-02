@@ -51,9 +51,11 @@ class ApiClientAndFrontendTest {
         HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
         int port = server.getAddress().getPort();
 
-        // Crear token JWT dummy con payload Keycloak (preferred_username: autor1, roles: [AUTOR])
+        // Crear token JWT dummy con payload Keycloak (preferred_username: autor1,
+        // roles: [AUTOR])
         String payloadJson = "{\"preferred_username\":\"autor1\",\"name\":\"Autor Prueba\",\"realm_access\":{\"roles\":[\"AUTOR\"]}}";
-        String encodedPayload = Base64.getUrlEncoder().withoutPadding().encodeToString(payloadJson.getBytes(StandardCharsets.UTF_8));
+        String encodedPayload = Base64.getUrlEncoder().withoutPadding()
+                .encodeToString(payloadJson.getBytes(StandardCharsets.UTF_8));
         String dummyJwt = "eyJhbGciOiJSUzI1NiJ9." + encodedPayload + ".dummySignature123";
 
         server.createContext("/realms/saberpro/protocol/openid-connect/token", exchange -> {
@@ -90,7 +92,8 @@ class ApiClientAndFrontendTest {
         int port = server.getAddress().getPort();
 
         server.createContext("/realms/saberpro/protocol/openid-connect/token", exchange -> {
-            byte[] bytes = "{\"error\":\"invalid_grant\",\"error_description\":\"Invalid user credentials\"}".getBytes(StandardCharsets.UTF_8);
+            byte[] bytes = "{\"error\":\"invalid_grant\",\"error_description\":\"Invalid user credentials\"}"
+                    .getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
             exchange.sendResponseHeaders(401, bytes.length);
             try (OutputStream os = exchange.getResponseBody()) {
@@ -121,7 +124,8 @@ class ApiClientAndFrontendTest {
         assertEquals("Borrador", ((JLabel) compBorrador).getText());
         assertEquals(new Color(254, 240, 138), compBorrador.getBackground());
 
-        Component compPendiente = renderer.getTableCellRendererComponent(table, "PENDIENTE_REVISION", false, false, 0, 0);
+        Component compPendiente = renderer.getTableCellRendererComponent(table, "PENDIENTE_REVISION", false, false, 0,
+                0);
         assertEquals("Pendiente de Revisión", ((JLabel) compPendiente).getText());
         assertEquals(new Color(219, 234, 254), compPendiente.getBackground());
 
@@ -160,7 +164,8 @@ class ApiClientAndFrontendTest {
                 HistorialRevisionesDialog historial = new HistorialRevisionesDialog(null, 999L);
                 assertNotNull(historial);
             } catch (HeadlessException ignored) {
-                // En entorno CI/headless, JDialog lanza HeadlessException al crear ventanas nativas
+                // En entorno CI/headless, JDialog lanza HeadlessException al crear ventanas
+                // nativas
             }
         });
     }
