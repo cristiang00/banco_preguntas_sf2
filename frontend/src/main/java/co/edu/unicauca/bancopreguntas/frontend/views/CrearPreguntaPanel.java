@@ -1,10 +1,10 @@
 package co.edu.unicauca.bancopreguntas.frontend.views;
 
-import co.edu.unicauca.bancopreguntas.contracts.dto.ErrorValidacionDTO;
 import co.edu.unicauca.bancopreguntas.contracts.dto.OpcionDTO;
 import co.edu.unicauca.bancopreguntas.contracts.dto.PreguntaDTO;
 import co.edu.unicauca.bancopreguntas.frontend.client.ApiClient;
 import co.edu.unicauca.bancopreguntas.frontend.client.ApiException;
+import co.edu.unicauca.bancopreguntas.frontend.utils.QuestionFormSupport;
 import co.edu.unicauca.bancopreguntas.frontend.utils.UIUtils;
 
 import javax.swing.*;
@@ -28,6 +28,8 @@ public class CrearPreguntaPanel extends JPanel {
     private final JComboBox<String> cmbSubtema;
     private final JComboBox<String> cmbDificultad;
 
+    private final QuestionFormSupport formSupport = new QuestionFormSupport();
+
     private final JPanel bannerPanel;
     private final JLabel bannerLabel;
     private final JButton btnGuardar;
@@ -38,7 +40,7 @@ public class CrearPreguntaPanel extends JPanel {
         setBackground(UIUtils.COLOR_BACKGROUND);
         setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
 
-        // Banner de retroalimentación
+        // Banner de retroalimentación (para éxito o errores generales no asociados a un campo)
         bannerPanel = new JPanel(new BorderLayout());
         bannerPanel.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
         bannerLabel = new JLabel("", SwingConstants.LEFT);
@@ -75,69 +77,69 @@ public class CrearPreguntaPanel extends JPanel {
         txtContexto.setLineWrap(true);
         txtContexto.setWrapStyleWord(true);
         UIUtils.stylizeTextField(txtContexto);
-        y = addInputRow(formPanel, gbc, y, "Contexto / Enunciado: *", new JScrollPane(txtContexto));
+        y = formSupport.addInputRow(formPanel, gbc, y, "Contexto / Enunciado: *", new JScrollPane(txtContexto), "contexto", txtContexto);
 
         txtPreguntaDirecta = new JTextArea(2, 30);
         txtPreguntaDirecta.setLineWrap(true);
         txtPreguntaDirecta.setWrapStyleWord(true);
         UIUtils.stylizeTextField(txtPreguntaDirecta);
-        y = addInputRow(formPanel, gbc, y, "Pregunta Directa: *", new JScrollPane(txtPreguntaDirecta));
+        y = formSupport.addInputRow(formPanel, gbc, y, "Pregunta Directa: *", new JScrollPane(txtPreguntaDirecta), "preguntadirecta", txtPreguntaDirecta);
 
         txtOpcionA = new JTextField();
         UIUtils.stylizeTextField(txtOpcionA);
-        y = addInputRow(formPanel, gbc, y, "Opción A: *", txtOpcionA);
+        y = formSupport.addInputRow(formPanel, gbc, y, "Opción A: *", txtOpcionA, "opciona", txtOpcionA);
 
         txtOpcionB = new JTextField();
         UIUtils.stylizeTextField(txtOpcionB);
-        y = addInputRow(formPanel, gbc, y, "Opción B: *", txtOpcionB);
+        y = formSupport.addInputRow(formPanel, gbc, y, "Opción B: *", txtOpcionB, "opcionb", txtOpcionB);
 
         txtOpcionC = new JTextField();
         UIUtils.stylizeTextField(txtOpcionC);
-        y = addInputRow(formPanel, gbc, y, "Opción C: *", txtOpcionC);
+        y = formSupport.addInputRow(formPanel, gbc, y, "Opción C: *", txtOpcionC, "opcionc", txtOpcionC);
 
         txtOpcionD = new JTextField();
         UIUtils.stylizeTextField(txtOpcionD);
-        y = addInputRow(formPanel, gbc, y, "Opción D: *", txtOpcionD);
+        y = formSupport.addInputRow(formPanel, gbc, y, "Opción D: *", txtOpcionD, "opciond", txtOpcionD);
 
         cmbRespuestaCorrecta = new JComboBox<>(new String[]{"A", "B", "C", "D"});
         UIUtils.stylizeTextField(cmbRespuestaCorrecta);
-        y = addInputRow(formPanel, gbc, y, "Respuesta Correcta: *", cmbRespuestaCorrecta);
+        y = formSupport.addInputRow(formPanel, gbc, y, "Respuesta Correcta: *", cmbRespuestaCorrecta, "respuestacorrecta", cmbRespuestaCorrecta);
 
         txtJustificacion = new JTextArea(2, 30);
         txtJustificacion.setLineWrap(true);
         txtJustificacion.setWrapStyleWord(true);
         UIUtils.stylizeTextField(txtJustificacion);
-        y = addInputRow(formPanel, gbc, y, "Justificación Pedagógica: *", new JScrollPane(txtJustificacion));
+        y = formSupport.addInputRow(formPanel, gbc, y, "Justificación Pedagógica: *", new JScrollPane(txtJustificacion), "justificacion", txtJustificacion);
 
         txtBibliografia = new JTextArea(2, 30);
         txtBibliografia.setLineWrap(true);
         txtBibliografia.setWrapStyleWord(true);
         UIUtils.stylizeTextField(txtBibliografia);
-        y = addInputRow(formPanel, gbc, y, "Bibliografía / Referencias: *", new JScrollPane(txtBibliografia));
+        y = formSupport.addInputRow(formPanel, gbc, y, "Bibliografía / Referencias: *", new JScrollPane(txtBibliografia), "bibliografia", txtBibliografia);
 
         cmbCompetencia = new JComboBox<>(new String[]{
                 "Comunicación Escrita", "Razonamiento Cuantitativo", "Lectura Crítica",
                 "Competencias Ciudadanas", "Inglés", "Diseño de Software"
         });
         UIUtils.stylizeTextField(cmbCompetencia);
-        y = addInputRow(formPanel, gbc, y, "Competencia: *", cmbCompetencia);
+        y = formSupport.addInputRow(formPanel, gbc, y, "Competencia: *", cmbCompetencia, "competencia", cmbCompetencia);
 
         cmbTema = new JComboBox<>(new String[]{
                 "Arquitectura y Patrones", "Algoritmos y Estructuras", "Bases de Datos",
                 "Pruebas y Calidad", "Estadística y Probabilidad"
         });
         UIUtils.stylizeTextField(cmbTema);
-        y = addInputRow(formPanel, gbc, y, "Tema: *", cmbTema);
+        y = formSupport.addInputRow(formPanel, gbc, y, "Tema: *", cmbTema, "tema", cmbTema);
 
         cmbSubtema = new JComboBox<>(new String[]{
                 "Patrones GoF", "Microservicios", "Eventos y Mensajería", "Refactorización", "Modelado Relacional"
         });
         UIUtils.stylizeTextField(cmbSubtema);
-        y = addInputRow(formPanel, gbc, y, "Subtema: *", cmbSubtema);
+        y = formSupport.addInputRow(formPanel, gbc, y, "Subtema: *", cmbSubtema, "subtema", cmbSubtema);
 
         cmbDificultad = new JComboBox<>(new String[]{"Bajo", "Medio", "Alto"});
         UIUtils.stylizeTextField(cmbDificultad);
-        y = addInputRow(formPanel, gbc, y, "Nivel de Dificultad: *", cmbDificultad);
+        y = formSupport.addInputRow(formPanel, gbc, y, "Nivel de Dificultad: *", cmbDificultad, "niveldificultad", cmbDificultad);
 
         JScrollPane scrollCenter = new JScrollPane(formPanel);
         scrollCenter.setBorder(BorderFactory.createEmptyBorder());
@@ -160,19 +162,12 @@ public class CrearPreguntaPanel extends JPanel {
         add(btnPanel, BorderLayout.SOUTH);
     }
 
-    private int addInputRow(JPanel panel, GridBagConstraints gbc, int row, String label, JComponent comp) {
-        gbc.gridx = 0; gbc.gridy = row; gbc.weightx = 0.25;
-        JLabel lbl = new JLabel(label);
-        lbl.setFont(UIUtils.FONT_SUBTITLE);
-        lbl.setForeground(UIUtils.COLOR_TEXT_PRIMARY);
-        panel.add(lbl, gbc);
-
-        gbc.gridx = 1; gbc.weightx = 0.75;
-        panel.add(comp, gbc);
-        return row + 1;
+    private void limpiarFormulario() {
+        limpiarCampos();
+        bannerPanel.setVisible(false);
     }
 
-    private void limpiarFormulario() {
+    private void limpiarCampos() {
         txtContexto.setText("");
         txtPreguntaDirecta.setText("");
         txtOpcionA.setText("");
@@ -183,23 +178,11 @@ public class CrearPreguntaPanel extends JPanel {
         txtBibliografia.setText("");
         cmbRespuestaCorrecta.setSelectedIndex(0);
         cmbDificultad.setSelectedIndex(0);
-        resetBorders();
-        bannerPanel.setVisible(false);
-    }
-
-    private void resetBorders() {
-        txtContexto.setBorder(UIUtils.BORDER_DEFAULT);
-        txtPreguntaDirecta.setBorder(UIUtils.BORDER_DEFAULT);
-        txtOpcionA.setBorder(UIUtils.BORDER_DEFAULT);
-        txtOpcionB.setBorder(UIUtils.BORDER_DEFAULT);
-        txtOpcionC.setBorder(UIUtils.BORDER_DEFAULT);
-        txtOpcionD.setBorder(UIUtils.BORDER_DEFAULT);
-        txtJustificacion.setBorder(UIUtils.BORDER_DEFAULT);
-        txtBibliografia.setBorder(UIUtils.BORDER_DEFAULT);
+        formSupport.resetBordersAndErrors();
     }
 
     private void guardarPregunta() {
-        resetBorders();
+        formSupport.resetBordersAndErrors();
         bannerPanel.setVisible(false);
 
         // Construcción del DTO
@@ -229,8 +212,7 @@ public class CrearPreguntaPanel extends JPanel {
         SwingUtilities.invokeLater(() -> {
             try {
                 PreguntaDTO guardada = ApiClient.getInstance().crearPregunta(dto);
-                mostrarBannerExito("Pregunta #" + guardada.getId() + " creada exitosamente en estado BORRADOR.");
-                limpiarFormulario();
+                mostrarExitoGuardado(guardada);
             } catch (ApiException ex) {
                 mostrarErroresValidacion(ex);
             } catch (Exception ex) {
@@ -241,49 +223,47 @@ public class CrearPreguntaPanel extends JPanel {
         });
     }
 
+    void mostrarExitoGuardado(PreguntaDTO guardada) {
+        limpiarCampos();
+        String idTexto = (guardada != null && guardada.getId() != null) ? (" (ID #" + guardada.getId() + ")") : "";
+        String mensaje = "Pregunta guardada exitosamente" + idTexto + " en estado BORRADOR.";
+        mostrarBannerExito(mensaje);
+        if (!GraphicsEnvironment.isHeadless()) {
+            JOptionPane.showMessageDialog(this, "Pregunta guardada exitosamente" + idTexto + ".", "Éxito",
+                    JOptionPane.INFORMATION_MESSAGE);
+        }
+    }
+
     private void mostrarBannerExito(String mensaje) {
         bannerPanel.setBackground(new Color(220, 252, 231));
         bannerLabel.setForeground(new Color(22, 101, 52));
-        bannerLabel.setText("<html>" + mensaje.replace("\n", "<br>") + "</html>");
+        bannerLabel.setText("<html>" + QuestionFormSupport.escapeHtml(mensaje).replace("\n", "<br>") + "</html>");
         bannerPanel.setVisible(true);
     }
 
     private void mostrarBannerError(String mensaje) {
         bannerPanel.setBackground(new Color(254, 226, 226));
         bannerLabel.setForeground(new Color(153, 27, 27));
-        bannerLabel.setText("<html>" + mensaje.replace("\n", "<br>") + "</html>");
+        bannerLabel.setText("<html>" + QuestionFormSupport.escapeHtml(mensaje).replace("\n", "<br>") + "</html>");
         bannerPanel.setVisible(true);
     }
 
-    private void mostrarErroresValidacion(ApiException ex) {
-        List<ErrorValidacionDTO> errores = ex.getErroresValidacion();
-
-        if (errores.isEmpty()) {
-            mostrarBannerError(UIUtils.formatUserFriendlyError(ex, "guardar la pregunta"));
-            return;
+    void mostrarErroresValidacion(ApiException ex) {
+        boolean todoMapeado = formSupport.applyValidationErrors(ex, this, this::mostrarBannerError);
+        if (todoMapeado) {
+            bannerPanel.setVisible(false);
         }
-        StringBuilder sb = new StringBuilder("Revisa los siguientes datos antes de guardar:\n");
-        for (ErrorValidacionDTO err : errores) {
-            sb.append("- ").append(err.getMensaje()).append("\n");
-            highlightField(err.getCodigo(), err.getCampo());
-        }
-        if (ex.getStatusCode() > 0) {
-            sb.append("Código: ").append(ex.getStatusCode());
-        }
-        mostrarBannerError(sb.toString().trim());
     }
 
-    private void highlightField(String codigo, String campo) {
-        if (campo == null) return;
-        switch (campo.toLowerCase()) {
-            case "contexto": txtContexto.setBorder(UIUtils.BORDER_ERROR); break;
-            case "preguntadirecta": txtPreguntaDirecta.setBorder(UIUtils.BORDER_ERROR); break;
-            case "bibliografia": txtBibliografia.setBorder(UIUtils.BORDER_ERROR); break;
-            case "justificacion": txtJustificacion.setBorder(UIUtils.BORDER_ERROR); break;
-            case "opciona": txtOpcionA.setBorder(UIUtils.BORDER_ERROR); break;
-            case "opcionb": txtOpcionB.setBorder(UIUtils.BORDER_ERROR); break;
-            case "opcionc": txtOpcionC.setBorder(UIUtils.BORDER_ERROR); break;
-            case "opciond": txtOpcionD.setBorder(UIUtils.BORDER_ERROR); break;
-        }
+    boolean isBannerVisible() {
+        return bannerPanel.isVisible();
+    }
+
+    String getBannerText() {
+        return bannerLabel.getText();
+    }
+
+    String getFieldErrorText(String fieldKey) {
+        return formSupport.getFieldErrorText(fieldKey);
     }
 }

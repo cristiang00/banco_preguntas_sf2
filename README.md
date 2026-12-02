@@ -16,7 +16,7 @@ Sistema distribuido de gestión y revisión de preguntas para el examen Saber Pr
 - [Inicio Rápido con Docker](#inicio-rápido-con-docker)
 - [Ejecución del Frontend Swing](#ejecución-del-frontend-swing)
 - [Usuarios de Prueba y Gestión en Keycloak (Postman Admin REST API)](#usuarios-de-prueba-y-gestión-en-keycloak-postman-admin-rest-api)
-- [URLs y Puertos](#urls-y-puertos)
+- [URLs, Puertos y Credenciales de Servicios](#urls-puertos-y-credenciales-de-servicios)
 - [Desarrollo Local sin Docker](#desarrollo-local-sin-docker)
 - [Pruebas](#pruebas)
 - [Estructura del Proyecto](#estructura-del-proyecto)
@@ -140,12 +140,36 @@ java -jar frontend\target\frontend-2.0.0-SNAPSHOT.jar
 
 ### Usuarios precargados en `saberpro-realm.json`
 
-| Usuario | Contraseña | Rol |
-|---------|-----------|-----|
-| `autor1` | `Autor1234!` | `AUTOR` |
-| `revisor1` | `Revisor1234!` | `REVISOR` |
-| `revisor2` | `Revisor1234!` | `REVISOR` |
-| `admin` | `Admin1234!` | `ADMINISTRADOR` |
+#### Usuarios principales
+| Usuario | Contraseña | Rol | Correo |
+|---------|-----------|-----|--------|
+| `autor1` | `Autor1234!` | `AUTOR` | `autor1@unicauca.edu.co` |
+| `revisor1` | `Revisor1234!` | `REVISOR` | `revisor1@unicauca.edu.co` |
+| `revisor2` | `Revisor1234!` | `REVISOR` | `revisor2@unicauca.edu.co` |
+| `admin` | `Admin1234!` | `ADMINISTRADOR` | `admin@unicauca.edu.co` |
+
+#### Listado completo de usuarios en `saberpro-realm.json`
+| Rol | Usuario | Contraseña | Correo | Sincronizado en `users_db` |
+|-----|---------|-----------|--------|----------------------------|
+| `ADMINISTRADOR` | `admin` | `Admin1234!` | `admin@unicauca.edu.co` | ✅ (ID 1) |
+| `ADMINISTRADOR` | `Juan1` | `Admin1234!` | `juan1@unicauca.edu.co` | ✅ (ID 6) |
+| `ADMINISTRADOR` | `pepe12` | `Admin1234!` | `pepe12@unicauca.edu.co` | — |
+| `ADMINISTRADOR` | `Juan11` | `Admin1234!` | `juan11@unicauca.edu.co` | — |
+| `AUTOR` | `autor1` | `Autor1234!` | `autor1@unicauca.edu.co` | ✅ (ID 2) |
+| `AUTOR` | `juan12` | `Autor1234!` | `juan12@unicauca.edu.co` | ✅ (ID 3) |
+| `AUTOR` | `juan2` | `Autor1234!` | `juan2@unicauca.edu.co` | ✅ (ID 7) |
+| `AUTOR` | `autor` | `Autor1234!` | `autor@unicauca.edu.co` | ✅ (ID 8) |
+| `AUTOR` | `autor12` | `Autor1234!` | `autor12@unicauca.edu.co` | — |
+| `AUTOR` | `ana` | `Autor1234!` | `ana@unicauca.edu.co` | — |
+| `AUTOR` | `carlos` | `Autor1234!` | `carlos@unicauca.edu.co` | — |
+| `REVISOR` | `revisor1` | `Revisor1234!` | `revisor1@unicauca.edu.co` | ✅ (ID 4) |
+| `REVISOR` | `revisor2` | `Revisor1234!` | `revisor2@unicauca.edu.co` | ✅ (ID 5) |
+| `REVISOR` | `Juanita` | `Revisor1234!` | `juanita@unicauca.edu.co` | ✅ (ID 9) |
+| `REVISOR` | `Juan6` | `Revisor1234!` | `juan6@unicauca.edu.co` | ✅ (ID 10) |
+| `REVISOR` | `Juan13` | `Revisor1234!` | `juan13@unicauca.edu.co` | ✅ (ID 11) |
+| `REVISOR` | `Cuarto` | `Revisor1234!` | `cuarto@unicauca.edu.co` | — |
+| `REVISOR` | `rev1` | `Revisor1234!` | `rev1@unicauca.edu.co` | — |
+| `REVISOR` | `rev2` | `Revisor1234!` | `rev2@unicauca.edu.co` | — |
 
 ### 1. Obtener token JWT de un usuario (Postman / curl)
 
@@ -204,15 +228,17 @@ curl -X POST http://localhost:8089/realms/saberpro/protocol/openid-connect/token
 
 ---
 
-## URLs y Puertos
+## URLs, Puertos y Credenciales de Servicios
 
-| Servicio | URL |
-|----------|-----|
-| API Gateway | http://localhost:8080 |
-| Swagger UI (API Gateway) | http://localhost:8080/swagger-ui.html |
-| Keycloak | http://localhost:8089 |
-| Mailpit (correos SMTP dev) | http://localhost:8025 |
-| RabbitMQ Management | http://localhost:15672 (`guest` / `guest`) |
+| Servicio | URL / Conexión | Usuario / Client ID | Contraseña / Secret |
+|----------|----------------|---------------------|---------------------|
+| API Gateway | http://localhost:8080 | Bearer JWT | *(token de Keycloak)* |
+| Swagger UI (API Gateway) | http://localhost:8080/swagger-ui.html | Bearer JWT | *(token de Keycloak)* |
+| Keycloak (Admin Console) | http://localhost:8089 | `admin` | `admin` |
+| Keycloak OIDC (realm `saberpro`) | `http://localhost:8089/realms/saberpro` | `gateway-client` | `saberpro-client-secret-2026` |
+| PostgreSQL (8 BDs) | `localhost:5432` | `postgres` | `postgres123` |
+| Mailpit (correos SMTP dev) | http://localhost:8025 (SMTP `:1025`) | *(sin auth)* | *(sin auth)* |
+| RabbitMQ Management | http://localhost:15672 (AMQP `:5672`) | `guest` | `guest` |
 
 > Los microservicios (`8081`–`8087`) **no publican puertos al host** en `docker-compose.yml` y además exigen un JWT RS256 válido de Keycloak, rechazando con `401` cualquier petición con cabeceras `X-User-*` sin token verificado.
 

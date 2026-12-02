@@ -3,6 +3,8 @@ package co.edu.unicauca.bancopreguntas.frontend.views;
 import co.edu.unicauca.bancopreguntas.contracts.dto.OpcionDTO;
 import co.edu.unicauca.bancopreguntas.contracts.dto.PreguntaDTO;
 import co.edu.unicauca.bancopreguntas.frontend.client.ApiClient;
+import co.edu.unicauca.bancopreguntas.frontend.client.ApiException;
+import co.edu.unicauca.bancopreguntas.frontend.utils.QuestionFormSupport;
 import co.edu.unicauca.bancopreguntas.frontend.utils.UIUtils;
 
 import javax.swing.*;
@@ -217,19 +219,28 @@ public class DetallePreguntaDialog extends JDialog {
 
     public void abrirEdicionBorrador() {
         JDialog editDialog = new JDialog(this, "Editar Borrador - Pregunta #" + pregunta.getId() + " (v" + pregunta.getVersion() + ")", true);
-        editDialog.setSize(640, 620);
+        editDialog.setSize(680, 650);
         editDialog.setLocationRelativeTo(this);
 
-        JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
+        QuestionFormSupport editSupport = new QuestionFormSupport();
+        JPanel form = new JPanel(new GridBagLayout());
         form.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
         form.setBackground(UIUtils.COLOR_SURFACE);
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 5, 5, 5);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.NORTHWEST;
 
         JTextArea txtCtx = new JTextArea(pregunta.getContexto(), 3, 25);
         txtCtx.setLineWrap(true);
         txtCtx.setWrapStyleWord(true);
+        UIUtils.stylizeTextField(txtCtx);
+
         JTextArea txtDir = new JTextArea(pregunta.getPreguntaDirecta(), 2, 25);
         txtDir.setLineWrap(true);
         txtDir.setWrapStyleWord(true);
+        UIUtils.stylizeTextField(txtDir);
 
         String opA = "", opB = "", opC = "", opD = "";
         if (pregunta.getOpciones() != null) {
@@ -241,45 +252,53 @@ public class DetallePreguntaDialog extends JDialog {
             }
         }
         JTextField txtA = new JTextField(opA);
+        UIUtils.stylizeTextField(txtA);
         JTextField txtB = new JTextField(opB);
+        UIUtils.stylizeTextField(txtB);
         JTextField txtC = new JTextField(opC);
+        UIUtils.stylizeTextField(txtC);
         JTextField txtD = new JTextField(opD);
+        UIUtils.stylizeTextField(txtD);
+
         JComboBox<String> cmbResp = new JComboBox<>(new String[]{"A", "B", "C", "D"});
+        UIUtils.stylizeTextField(cmbResp);
         if (pregunta.getRespuestaCorrecta() != null) {
             cmbResp.setSelectedItem(pregunta.getRespuestaCorrecta().toUpperCase());
         }
-        JTextField txtJust = new JTextField(pregunta.getJustificacion());
-        JTextField txtBib = new JTextField(pregunta.getBibliografia());
+
+        JTextArea txtJust = new JTextArea(pregunta.getJustificacion(), 2, 25);
+        txtJust.setLineWrap(true);
+        txtJust.setWrapStyleWord(true);
+        UIUtils.stylizeTextField(txtJust);
+
+        JTextArea txtBib = new JTextArea(pregunta.getBibliografia(), 2, 25);
+        txtBib.setLineWrap(true);
+        txtBib.setWrapStyleWord(true);
+        UIUtils.stylizeTextField(txtBib);
+
         JComboBox<String> cmbDif = new JComboBox<>(new String[]{"Bajo", "Medio", "Alto"});
+        UIUtils.stylizeTextField(cmbDif);
         if (pregunta.getNivelDificultad() != null) {
             cmbDif.setSelectedItem(pregunta.getNivelDificultad());
         }
 
-        form.add(new JLabel("Contexto / Enunciado:"));
-        form.add(new JScrollPane(txtCtx));
-        form.add(new JLabel("Pregunta Directa:"));
-        form.add(new JScrollPane(txtDir));
-        form.add(new JLabel("Opción A:"));
-        form.add(txtA);
-        form.add(new JLabel("Opción B:"));
-        form.add(txtB);
-        form.add(new JLabel("Opción C:"));
-        form.add(txtC);
-        form.add(new JLabel("Opción D:"));
-        form.add(txtD);
-        form.add(new JLabel("Respuesta Correcta:"));
-        form.add(cmbResp);
-        form.add(new JLabel("Justificación:"));
-        form.add(txtJust);
-        form.add(new JLabel("Bibliografía:"));
-        form.add(txtBib);
-        form.add(new JLabel("Nivel de Dificultad:"));
-        form.add(cmbDif);
+        int row = 0;
+        row = editSupport.addInputRow(form, gbc, row, "Contexto / Enunciado:", new JScrollPane(txtCtx), "contexto", txtCtx);
+        row = editSupport.addInputRow(form, gbc, row, "Pregunta Directa:", new JScrollPane(txtDir), "preguntadirecta", txtDir);
+        row = editSupport.addInputRow(form, gbc, row, "Opción A:", txtA, "opciona", txtA);
+        row = editSupport.addInputRow(form, gbc, row, "Opción B:", txtB, "opcionb", txtB);
+        row = editSupport.addInputRow(form, gbc, row, "Opción C:", txtC, "opcionc", txtC);
+        row = editSupport.addInputRow(form, gbc, row, "Opción D:", txtD, "opciond", txtD);
+        row = editSupport.addInputRow(form, gbc, row, "Respuesta Correcta:", cmbResp, "respuestacorrecta", cmbResp);
+        row = editSupport.addInputRow(form, gbc, row, "Justificación:", new JScrollPane(txtJust), "justificacion", txtJust);
+        row = editSupport.addInputRow(form, gbc, row, "Bibliografía:", new JScrollPane(txtBib), "bibliografia", txtBib);
+        editSupport.addInputRow(form, gbc, row, "Nivel de Dificultad:", cmbDif, "niveldificultad", cmbDif);
 
         JPanel south = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 8));
         JButton btnGuardar = new JButton("Guardar Cambios");
         UIUtils.stylizePrimaryButton(btnGuardar);
         btnGuardar.addActionListener(e -> {
+            editSupport.resetBordersAndErrors();
             PreguntaDTO dto = new PreguntaDTO();
             dto.setContexto(txtCtx.getText().trim());
             dto.setPreguntaDirecta(txtDir.getText().trim());
@@ -298,10 +317,17 @@ public class DetallePreguntaDialog extends JDialog {
             dto.setNivelDificultad((String) cmbDif.getSelectedItem());
             try {
                 ApiClient.getInstance().actualizarPregunta(pregunta.getId(), dto);
-                JOptionPane.showMessageDialog(editDialog, "Borrador actualizado exitosamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(editDialog, "Pregunta guardada exitosamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
                 editDialog.dispose();
                 if (onActualizado != null) onActualizado.run();
                 if (isVisible()) dispose();
+            } catch (ApiException ex) {
+                if (ex.getErroresValidacion() != null && !ex.getErroresValidacion().isEmpty()) {
+                    editSupport.applyValidationErrors(ex, form, msg ->
+                            JOptionPane.showMessageDialog(editDialog, msg, "Revisa los datos ingresados", JOptionPane.WARNING_MESSAGE));
+                } else {
+                    UIUtils.showFriendlyError(editDialog, ex, "actualizar el borrador");
+                }
             } catch (Exception ex) {
                 UIUtils.showFriendlyError(editDialog, ex, "actualizar el borrador");
             }

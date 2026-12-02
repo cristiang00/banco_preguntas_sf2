@@ -28,6 +28,7 @@ public class ApiClient {
 
     private String token;
     private TokenResponseDTO currentUser;
+    private String currentUserEmail;
 
     public static class HttpResponseData {
         private final int statusCode;
@@ -80,13 +81,33 @@ public class ApiClient {
     public void setToken(String token) { this.token = token; }
 
     public TokenResponseDTO getCurrentUser() { return currentUser; }
-    public void setCurrentUser(TokenResponseDTO currentUser) { this.currentUser = currentUser; }
+    public void setCurrentUser(TokenResponseDTO currentUser) {
+        this.currentUser = currentUser;
+        if (currentUser == null) {
+            this.currentUserEmail = null;
+        }
+    }
+
+    public String getCurrentUserEmail() {
+        if (currentUserEmail != null && !currentUserEmail.isBlank()) {
+            return currentUserEmail;
+        }
+        if (currentUser != null && currentUser.getNombreUsuario() != null && !currentUser.getNombreUsuario().isBlank()) {
+            return currentUser.getNombreUsuario().trim().toLowerCase() + "@unicauca.edu.co";
+        }
+        return null;
+    }
+
+    public void setCurrentUserEmail(String currentUserEmail) {
+        this.currentUserEmail = currentUserEmail;
+    }
 
     public boolean isAuthenticated() { return token != null && !token.isBlank(); }
 
     public void logout() {
         this.token = null;
         this.currentUser = null;
+        this.currentUserEmail = null;
     }
 
     // =========================================================================
@@ -189,9 +210,17 @@ public class ApiClient {
                 }
 
                 String nombreCompleto = payload.has("name") ? payload.get("name").asText() : username;
+                if (payload.has("email") && !payload.get("email").isNull() && !payload.get("email").asText().isBlank()) {
+                    this.currentUserEmail = payload.get("email").asText().trim();
+                } else if (username != null && !username.isBlank()) {
+                    this.currentUserEmail = username.trim().toLowerCase() + "@unicauca.edu.co";
+                }
                 return new TokenResponseDTO(token, userId, username, nombreCompleto, role);
             }
         } catch (Exception ignored) {}
+        if (fallbackUsername != null && !fallbackUsername.isBlank()) {
+            this.currentUserEmail = fallbackUsername.trim().toLowerCase() + "@unicauca.edu.co";
+        }
         return new TokenResponseDTO(token, 2L, fallbackUsername, fallbackUsername, "AUTOR");
     }
 

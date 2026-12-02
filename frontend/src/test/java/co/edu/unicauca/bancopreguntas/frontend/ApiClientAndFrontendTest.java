@@ -53,7 +53,7 @@ class ApiClientAndFrontendTest {
 
         // Crear token JWT dummy con payload Keycloak (preferred_username: autor1,
         // roles: [AUTOR])
-        String payloadJson = "{\"preferred_username\":\"autor1\",\"name\":\"Autor Prueba\",\"realm_access\":{\"roles\":[\"AUTOR\"]}}";
+        String payloadJson = "{\"preferred_username\":\"autor1\",\"name\":\"Autor Prueba\",\"email\":\"autor1@unicauca.edu.co\",\"realm_access\":{\"roles\":[\"AUTOR\"]}}";
         String encodedPayload = Base64.getUrlEncoder().withoutPadding()
                 .encodeToString(payloadJson.getBytes(StandardCharsets.UTF_8));
         String dummyJwt = "eyJhbGciOiJSUzI1NiJ9." + encodedPayload + ".dummySignature123";
@@ -79,6 +79,7 @@ class ApiClientAndFrontendTest {
             assertEquals("autor1", token.getNombreUsuario());
             assertEquals("AUTOR", token.getRol());
             assertEquals(2L, token.getUsuarioId());
+            assertEquals("autor1@unicauca.edu.co", client.getCurrentUserEmail());
             assertTrue(client.isAuthenticated());
         } finally {
             server.stop(0);
