@@ -1,5 +1,7 @@
 package co.edu.unicauca.bancopreguntas.frontend.views;
 
+import co.edu.unicauca.bancopreguntas.contracts.dto.OpcionDTO;
+import co.edu.unicauca.bancopreguntas.contracts.dto.PreguntaDTO;
 import co.edu.unicauca.bancopreguntas.frontend.client.ApiClient;
 import co.edu.unicauca.bancopreguntas.frontend.client.RevisionItemDTO;
 import co.edu.unicauca.bancopreguntas.frontend.utils.UIUtils;
@@ -7,6 +9,8 @@ import co.edu.unicauca.bancopreguntas.frontend.utils.UIUtils;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -98,6 +102,15 @@ public class RevisionesAsignadasPanel extends JPanel {
         tablaRevisiones.setRowHeight(32);
         tablaRevisiones.setFont(UIUtils.FONT_REGULAR);
         tablaRevisiones.setSelectionBackground(new Color(219, 234, 254));
+        tablaRevisiones.setSelectionForeground(UIUtils.COLOR_TEXT_PRIMARY);
+        tablaRevisiones.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2 && tablaRevisiones.getSelectedRow() != -1) {
+                    abrirDetallePreguntaRevisor();
+                }
+            }
+        });
 
         add(new JScrollPane(tablaRevisiones), BorderLayout.CENTER);
 
@@ -141,11 +154,16 @@ public class RevisionesAsignadasPanel extends JPanel {
         UIUtils.stylizeSecondaryButton(btnRefrescar);
         btnRefrescar.addActionListener(e -> cargarDatos());
 
+        JButton btnVerPregunta = new JButton("Ver Pregunta");
+        UIUtils.stylizeSecondaryButton(btnVerPregunta);
+        btnVerPregunta.addActionListener(e -> abrirDetallePreguntaRevisor());
+
         JButton btnEvaluar = new JButton("Evaluar / Emitir Decisión");
         UIUtils.stylizePrimaryButton(btnEvaluar);
         btnEvaluar.addActionListener(e -> abrirDialogoEvaluacion());
 
         panelAcciones.add(btnRefrescar);
+        panelAcciones.add(btnVerPregunta);
         panelAcciones.add(btnEvaluar);
         panelInferior.add(panelAcciones, BorderLayout.EAST);
 
@@ -191,68 +209,265 @@ public class RevisionesAsignadasPanel extends JPanel {
         });
     }
 
-    private void abrirDialogoEvaluacion() {
+    static boolean esRevisionFinalizada(String estado) {
+        return "APROBADA".equalsIgnoreCase(estado)
+                || "RECHAZADA".equalsIgnoreCase(estado)
+                || "CERRADA_POR_RECHAZO".equalsIgnoreCase(estado);
+    }
+
+    private RevisionItemDTO obtenerRevisionSeleccionada() {
         int row = tablaRevisiones.getSelectedRow();
-        if (row == -1) {
+        if (row == -1 || row >= revisionesActuales.size()) {
             JOptionPane.showMessageDialog(this, "Seleccione una revisión de la tabla.", "Aviso",
                     JOptionPane.WARNING_MESSAGE);
-            return;
+            return null;
         }
+        return revisionesActuales.get(row);
+    }
 
-        RevisionItemDTO rev = revisionesActuales.get(row);
+    private PreguntaDTO cargarPreguntaCompleta(RevisionItemDTO rev) {
+        try {
+            return ApiClient.getInstance().obtenerPregunta(rev.getPreguntaId());
+        } catch (Exception ex) {
+            UIUtils.showFriendlyError(this, ex, "cargar el detalle de la pregunta #" + rev.getPreguntaId());
+            return null;
+        }
+    }
+
+    private void abrirDetallePreguntaRevisor() {
+        RevisionItemDTO rev = obtenerRevisionSeleccionada();
+        if (rev == null) return;
+
+        PreguntaDTO pregunta = cargarPreguntaCompleta(rev);
+        if (pregunta == null) return;
+
+        JDialog detalleDialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this),
+                "Pregunta #" + pregunta.getId() + " - Revisión #" + rev.getId(), true);
+        detalleDialog.setSize(720, 620);
+        detalleDialog.setLocationRelativeTo(this);
+
+        JPanel root = new JPanel(new BorderLayout(10, 10));
+        root.setBackground(UIUtils.COLOR_BACKGROUND);
+        root.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
+
+        JPanel header = new JPanel(new BorderLayout());
+        header.setOpaque(false);
+        JLabel lblTitulo = new JLabel("Pregunta #" + pregunta.getId() + " (Versión " + pregunta.getVersion() + ")");
+        lblTitulo.setFont(UIUtils.FONT_TITLE);
+        lblTitulo.setForeground(UIUtils.COLOR_PRIMARY);
+
+        JLabel lblEstadoRev = new JLabel(" Revisión: " + rev.getEstadoRevision() + " ");
+        lblEstadoRev.setFont(UIUtils.FONT_SUBTITLE);
+        lblEstadoRev.setOpaque(true);
+        lblEstadoRev.setBackground(new Color(224, 231, 255));
+        lblEstadoRev.setForeground(new Color(67, 56, 202));
+        lblEstadoRev.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
+
+        header.add(lblTitulo, BorderLayout.WEST);
+        header.add(lblEstadoRev, BorderLayout.EAST);
+        root.add(header, BorderLayout.NORTH);
+
+        root.add(construirPanelDetallePregunta(pregunta), BorderLayout.CENTER);
+
+        JPanel pnlBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 6));
+        pnlBtns.setOpaque(false);
+
+        JButton btnEvaluarAhora = new JButton("Evaluar Pregunta");
+        UIUtils.stylizePrimaryButton(btnEvaluarAhora);
+        boolean finalizada = esRevisionFinalizada(rev.getEstadoRevision());
+        btnEvaluarAhora.setEnabled(!finalizada);
+        if (finalizada) {
+            btnEvaluarAhora.setToolTipText("Esta revisión ya fue finalizada (" + rev.getEstadoRevision() + ")");
+        }
+        btnEvaluarAhora.addActionListener(e -> {
+            detalleDialog.dispose();
+            abrirDialogoEvaluacion(rev, pregunta);
+        });
+
+        JButton btnCerrar = new JButton("Cerrar");
+        UIUtils.stylizeSecondaryButton(btnCerrar);
+        btnCerrar.addActionListener(e -> detalleDialog.dispose());
+
+        pnlBtns.add(btnEvaluarAhora);
+        pnlBtns.add(btnCerrar);
+        root.add(pnlBtns, BorderLayout.SOUTH);
+
+        detalleDialog.setContentPane(root);
+        detalleDialog.setVisible(true);
+    }
+
+    static JScrollPane construirPanelDetallePregunta(PreguntaDTO pregunta) {
+        JPanel infoPanel = new JPanel(new GridBagLayout());
+        infoPanel.setBackground(UIUtils.COLOR_SURFACE);
+        infoPanel.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 5, 5, 5);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.NORTHWEST;
+
+        int y = 0;
+        addReadOnlyRow(infoPanel, gbc, y++, "Competencia / Tema:",
+                safeText(pregunta.getCompetencia()) + "  |  " + safeText(pregunta.getTema()) + " / " + safeText(pregunta.getSubtema()));
+        addReadOnlyRow(infoPanel, gbc, y++, "Dificultad / Versión:",
+                safeText(pregunta.getNivelDificultad()) + "  |  v" + pregunta.getVersion()
+                        + (pregunta.getAutorNombre() != null ? "  |  Autor: " + pregunta.getAutorNombre() : ""));
+        addReadOnlyRow(infoPanel, gbc, y++, "Contexto / Enunciado:", safeText(pregunta.getContexto()));
+        addReadOnlyRow(infoPanel, gbc, y++, "Pregunta Directa:", safeText(pregunta.getPreguntaDirecta()));
+
+        StringBuilder sbOpciones = new StringBuilder();
+        if (pregunta.getOpciones() != null && !pregunta.getOpciones().isEmpty()) {
+            for (OpcionDTO op : pregunta.getOpciones()) {
+                boolean esCorrecta = op.getClave() != null
+                        && op.getClave().equalsIgnoreCase(pregunta.getRespuestaCorrecta());
+                sbOpciones.append(op.getClave()).append(") ").append(safeText(op.getTexto()))
+                        .append(esCorrecta ? "  [Respuesta Correcta]" : "").append("\n");
+            }
+        }
+        addReadOnlyRow(infoPanel, gbc, y++, "Opciones de Respuesta:", sbOpciones.toString().trim());
+        addReadOnlyRow(infoPanel, gbc, y++, "Respuesta Correcta:", safeText(pregunta.getRespuestaCorrecta()));
+        addReadOnlyRow(infoPanel, gbc, y++, "Justificación:", safeText(pregunta.getJustificacion()));
+        addReadOnlyRow(infoPanel, gbc, y++, "Bibliografía:", safeText(pregunta.getBibliografia()));
+
+        JScrollPane scroll = new JScrollPane(infoPanel);
+        scroll.setBorder(BorderFactory.createLineBorder(UIUtils.COLOR_BORDER));
+        scroll.getVerticalScrollBar().setUnitIncrement(14);
+        return scroll;
+    }
+
+    private static void addReadOnlyRow(JPanel panel, GridBagConstraints gbc, int row, String label, String text) {
+        gbc.gridx = 0;
+        gbc.gridy = row;
+        gbc.weightx = 0.24;
+        JLabel lbl = new JLabel(label);
+        lbl.setFont(UIUtils.FONT_SUBTITLE);
+        lbl.setForeground(UIUtils.COLOR_TEXT_PRIMARY);
+        panel.add(lbl, gbc);
+
+        gbc.gridx = 1;
+        gbc.weightx = 0.76;
+        JTextArea area = new JTextArea(text);
+        area.setFont(UIUtils.FONT_REGULAR);
+        area.setForeground(UIUtils.COLOR_TEXT_PRIMARY);
+        area.setWrapStyleWord(true);
+        area.setLineWrap(true);
+        area.setEditable(false);
+        area.setOpaque(false);
+        area.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 4));
+        panel.add(area, gbc);
+    }
+
+    private static String safeText(String value) {
+        return value != null ? value : "";
+    }
+
+    private void abrirDialogoEvaluacion() {
+        RevisionItemDTO rev = obtenerRevisionSeleccionada();
+        if (rev == null) return;
+        abrirDialogoEvaluacion(rev, null);
+    }
+
+    private void abrirDialogoEvaluacion(RevisionItemDTO rev, PreguntaDTO preguntaPrecargada) {
         String estadoActual = rev.getEstadoRevision();
-        if ("APROBADA".equalsIgnoreCase(estadoActual)
-                || "RECHAZADA".equalsIgnoreCase(estadoActual)
-                || "CERRADA_POR_RECHAZO".equalsIgnoreCase(estadoActual)) {
+        if (esRevisionFinalizada(estadoActual)) {
             JOptionPane.showMessageDialog(this,
                     "Esta revisión ya ha sido finalizada con estado: " + estadoActual + ".",
                     "Aviso", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
 
+        PreguntaDTO pregunta = preguntaPrecargada;
+        if (pregunta == null) {
+            try {
+                pregunta = ApiClient.getInstance().obtenerPregunta(rev.getPreguntaId());
+            } catch (Exception ignored) {
+                // Si no responde temporalmente, continúa mostrando el contexto resumido de la revisión
+            }
+        }
+
         JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this),
                 "Evaluación de Pregunta #" + rev.getPreguntaId(), true);
-        dialog.setSize(520, 500);
+        dialog.setSize(760, 680);
+        dialog.setMinimumSize(new Dimension(620, 560));
         dialog.setLocationRelativeTo(this);
 
         JPanel pnl = new JPanel(new BorderLayout(10, 10));
-        pnl.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
-        pnl.setBackground(UIUtils.COLOR_SURFACE);
+        pnl.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
+        pnl.setBackground(UIUtils.COLOR_BACKGROUND);
 
-        JLabel lblD = new JLabel("Formulario de Decisión y Criterios Evaluativos", SwingConstants.CENTER);
+        JLabel lblD = new JLabel("Evaluación de Pregunta #" + rev.getPreguntaId() + " — Criterios y Decisión", SwingConstants.CENTER);
         lblD.setFont(UIUtils.FONT_TITLE);
         lblD.setForeground(UIUtils.COLOR_PRIMARY);
         pnl.add(lblD, BorderLayout.NORTH);
 
-        JPanel pnlCenter = new JPanel(new GridLayout(6, 1, 6, 6));
-        pnlCenter.setOpaque(false);
+        JPanel pnlFormEval = new JPanel(new BorderLayout(8, 8));
+        pnlFormEval.setBackground(UIUtils.COLOR_SURFACE);
+        pnlFormEval.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(UIUtils.COLOR_BORDER),
+                BorderFactory.createEmptyBorder(10, 12, 10, 12)
+        ));
 
+        JPanel pnlChecks = new JPanel(new GridLayout(3, 1, 4, 4));
+        pnlChecks.setOpaque(false);
         JCheckBox chkPedagogico = new JCheckBox("Cumple Criterio Pedagógico y Curricular", true);
+        chkPedagogico.setOpaque(false);
+        chkPedagogico.setFont(UIUtils.FONT_REGULAR);
         JCheckBox chkTecnico = new JCheckBox("Cumple Criterio Técnico y Respuesta Correcta Única", true);
+        chkTecnico.setOpaque(false);
+        chkTecnico.setFont(UIUtils.FONT_REGULAR);
         JCheckBox chkRedaccion = new JCheckBox("Redacción Clara y Sin Ambigüedades", true);
+        chkRedaccion.setOpaque(false);
+        chkRedaccion.setFont(UIUtils.FONT_REGULAR);
+        pnlChecks.add(chkPedagogico);
+        pnlChecks.add(chkTecnico);
+        pnlChecks.add(chkRedaccion);
 
+        JPanel pnlObs = new JPanel(new BorderLayout(4, 6));
+        pnlObs.setOpaque(false);
         JLabel lblObs = new JLabel("Observaciones / Retroalimentación (Obligatorio en Rechazo):");
         lblObs.setFont(UIUtils.FONT_SUBTITLE);
         JTextArea txtObs = new JTextArea(4, 30);
         txtObs.setLineWrap(true);
         txtObs.setWrapStyleWord(true);
         UIUtils.stylizeTextField(txtObs);
+        pnlObs.add(lblObs, BorderLayout.NORTH);
+        pnlObs.add(new JScrollPane(txtObs), BorderLayout.CENTER);
 
-        pnlCenter.add(chkPedagogico);
-        pnlCenter.add(chkTecnico);
-        pnlCenter.add(chkRedaccion);
-        pnlCenter.add(lblObs);
-        pnlCenter.add(new JScrollPane(txtObs));
+        pnlFormEval.add(pnlChecks, BorderLayout.NORTH);
+        pnlFormEval.add(pnlObs, BorderLayout.CENTER);
 
-        pnl.add(pnlCenter, BorderLayout.CENTER);
+        if (pregunta != null) {
+            JScrollPane detalleScroll = construirPanelDetallePregunta(pregunta);
+            JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, detalleScroll, pnlFormEval);
+            split.setResizeWeight(0.55);
+            split.setDividerSize(6);
+            split.setBorder(null);
+            pnl.add(split, BorderLayout.CENTER);
+        } else {
+            JPanel resumenFallback = new JPanel(new BorderLayout(5, 5));
+            resumenFallback.setOpaque(false);
+            JTextArea txtContexto = new JTextArea(rev.getContexto() != null ? rev.getContexto() : safeText(rev.getTituloPregunta()));
+            txtContexto.setLineWrap(true);
+            txtContexto.setWrapStyleWord(true);
+            txtContexto.setEditable(false);
+            txtContexto.setBorder(BorderFactory.createTitledBorder("Contexto de la Pregunta"));
+            resumenFallback.add(new JScrollPane(txtContexto), BorderLayout.NORTH);
+            resumenFallback.add(pnlFormEval, BorderLayout.CENTER);
+            pnl.add(resumenFallback, BorderLayout.CENTER);
+        }
 
-        JPanel pnlBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 8));
+        JPanel pnlBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 6));
         pnlBtns.setOpaque(false);
 
         JButton btnAprobar = new JButton("Aprobar Pregunta");
         btnAprobar.setBackground(UIUtils.COLOR_SUCCESS);
         btnAprobar.setForeground(Color.WHITE);
         btnAprobar.setFont(UIUtils.FONT_SUBTITLE);
+        btnAprobar.setOpaque(true);
+        btnAprobar.setBorderPainted(false);
+        btnAprobar.setFocusPainted(false);
+        btnAprobar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnAprobar.setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 14));
         btnAprobar.addActionListener(e -> {
             int confirm = JOptionPane.showConfirmDialog(dialog,
                     "¿Confirma la APROBACIÓN de la pregunta #" + rev.getPreguntaId() + "?", "Confirmar Aprobación",
@@ -260,10 +475,7 @@ public class RevisionesAsignadasPanel extends JPanel {
             if (confirm == JOptionPane.YES_OPTION) {
                 try {
                     String obs = txtObs.getText().trim();
-                    int cumplidos = (chkPedagogico.isSelected() ? 1 : 0)
-                            + (chkTecnico.isSelected() ? 1 : 0)
-                            + (chkRedaccion.isSelected() ? 1 : 0);
-                    double calif = Math.round((cumplidos / 3.0) * 50.0) / 10.0;
+                    double calif = calcularCalificacion(chkPedagogico, chkTecnico, chkRedaccion);
                     String comentarioEval = obs.isEmpty() ? "Cumple todos los criterios pedagógicos y técnicos." : obs;
                     ApiClient.getInstance().registrarEvaluacion(rev.getId(),
                             "Evaluación Integral (Pedagógico, Técnico, Redacción)", calif, comentarioEval,
@@ -283,6 +495,11 @@ public class RevisionesAsignadasPanel extends JPanel {
         btnRechazar.setBackground(UIUtils.COLOR_ERROR);
         btnRechazar.setForeground(Color.WHITE);
         btnRechazar.setFont(UIUtils.FONT_SUBTITLE);
+        btnRechazar.setOpaque(true);
+        btnRechazar.setBorderPainted(false);
+        btnRechazar.setFocusPainted(false);
+        btnRechazar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnRechazar.setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 14));
         btnRechazar.addActionListener(e -> {
             String obs = txtObs.getText().trim();
             if (obs.isEmpty()) {
@@ -297,10 +514,7 @@ public class RevisionesAsignadasPanel extends JPanel {
                     JOptionPane.YES_NO_OPTION);
             if (confirm == JOptionPane.YES_OPTION) {
                 try {
-                    int cumplidos = (chkPedagogico.isSelected() ? 1 : 0)
-                            + (chkTecnico.isSelected() ? 1 : 0)
-                            + (chkRedaccion.isSelected() ? 1 : 0);
-                    double calif = Math.round((cumplidos / 3.0) * 50.0) / 10.0;
+                    double calif = calcularCalificacion(chkPedagogico, chkTecnico, chkRedaccion);
                     ApiClient.getInstance().registrarEvaluacion(rev.getId(),
                             "Evaluación Integral (Pedagógico, Técnico, Redacción)", calif, obs, List.of());
                     ApiClient.getInstance().emitirDecision(rev.getId(), "RECHAZADA", obs);
@@ -325,5 +539,13 @@ public class RevisionesAsignadasPanel extends JPanel {
         pnl.add(pnlBtns, BorderLayout.SOUTH);
         dialog.setContentPane(pnl);
         dialog.setVisible(true);
+    }
+
+    private static double calcularCalificacion(JCheckBox... criterios) {
+        int cumplidos = 0;
+        for (JCheckBox chk : criterios) {
+            if (chk.isSelected()) cumplidos++;
+        }
+        return Math.round(((double) cumplidos / criterios.length) * 50.0) / 10.0;
     }
 }

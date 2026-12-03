@@ -109,4 +109,37 @@ class CrearPreguntaPanelTest {
         header.setUnread(false);
         assertFalse(header.isUnread());
     }
+
+    @Test
+    @DisplayName("RevisionesAsignadasPanel renderiza el detalle completo de pregunta y detecta estados finalizados")
+    void testDetallePreguntaParaRevisor() {
+        PreguntaDTO p = new PreguntaDTO();
+        p.setId(3L);
+        p.setVersion(1);
+        p.setCompetencia("Competencias Ciudadanas");
+        p.setTema("Constitución y Ciudadanía");
+        p.setSubtema("Mecanismos de Participación Ciudadana");
+        p.setNivelDificultad("Medio");
+        p.setContexto("Contexto ciudadano completo");
+        p.setPreguntaDirecta("¿Qué mecanismo aplica?");
+        p.setOpciones(List.of(
+                new co.edu.unicauca.bancopreguntas.contracts.dto.OpcionDTO("A", "Referendo"),
+                new co.edu.unicauca.bancopreguntas.contracts.dto.OpcionDTO("B", "Tutela"),
+                new co.edu.unicauca.bancopreguntas.contracts.dto.OpcionDTO("C", "Cabildo"),
+                new co.edu.unicauca.bancopreguntas.contracts.dto.OpcionDTO("D", "Revocatoria")
+        ));
+        p.setRespuestaCorrecta("A");
+        p.setJustificacion("Justificación completa");
+        p.setBibliografia("Constitución 1991");
+
+        javax.swing.JScrollPane scroll = RevisionesAsignadasPanel.construirPanelDetallePregunta(p);
+        assertNotNull(scroll);
+        assertNotNull(scroll.getViewport().getView());
+
+        assertFalse(RevisionesAsignadasPanel.esRevisionFinalizada("ASIGNADA"));
+        assertFalse(RevisionesAsignadasPanel.esRevisionFinalizada("EVALUADA"));
+        assertTrue(RevisionesAsignadasPanel.esRevisionFinalizada("APROBADA"));
+        assertTrue(RevisionesAsignadasPanel.esRevisionFinalizada("RECHAZADA"));
+        assertTrue(RevisionesAsignadasPanel.esRevisionFinalizada("CERRADA_POR_RECHAZO"));
+    }
 }
