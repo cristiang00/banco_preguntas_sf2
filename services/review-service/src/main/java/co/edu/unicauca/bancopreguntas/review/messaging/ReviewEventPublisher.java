@@ -82,6 +82,9 @@ public class ReviewEventPublisher implements EventPublisher {
         try {
             String json = objectMapper.writeValueAsString(event);
             if (rabbitTemplate != null) {
+                // [ESCALABILIDAD - Desacoplamiento asíncrono] En lugar de esperar a que se envíen
+                // correos o se escriba auditoría, solo dejamos el aviso en RabbitMQ y respondemos al instante.
+                // Si hay muchos usuarios al tiempo, RabbitMQ encola los avisos sin frenar las revisiones.
                 String routingKey = RabbitMQConstants.ROUTING_KEY_PREFIX + event.getEventType();
                 rabbitTemplate.convertAndSend(RabbitMQConstants.EXCHANGE_NAME, routingKey, json);
                 log.info("[ReviewEventPublisher] Evento publicado en RabbitMQ exchange '{}' (routingKey={})",

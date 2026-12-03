@@ -8,6 +8,9 @@ import org.springframework.context.annotation.Configuration;
 /**
  * Configuración Spring para instanciar los casos de uso inyectando los adaptadores
  * a través de sus puertos secundarios (HU8 - Arquitectura Hexagonal).
+ *
+ * [MODIFICABILIDAD] Aquí se "conectan los cables": si mañana cambiamos la base de datos o
+ * el cliente de correo/mensajería, solo se ajusta qué adaptador se entrega aquí, sin tocar casos de uso.
  */
 @Configuration
 public class ReviewUseCaseConfig {

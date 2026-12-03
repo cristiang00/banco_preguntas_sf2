@@ -79,6 +79,8 @@ services:
 
   # =========================================================================
   # Microservicios del Bounded Context (Puertos internos no expuestos fuera del compose)
+  # [SEGURIDAD] Ningún microservicio expone su puerto (8081-8087) al exterior:
+  # solo se puede entrar a través del API Gateway (8080) validando JWT de Keycloak.
   # =========================================================================
   users-service:
     build:
@@ -206,6 +208,9 @@ services:
     networks:
       - saberpro-network
 
+  # [ESCALABILIDAD] Cada microservicio es independiente y sin estado en memoria (stateless),
+  # por lo que en horas pico se pueden levantar varias réplicas solo de review-service
+  # (ej. docker compose up --scale review-service=3) sin duplicar los demás servicios.
   review-service:
     build:
       context: .

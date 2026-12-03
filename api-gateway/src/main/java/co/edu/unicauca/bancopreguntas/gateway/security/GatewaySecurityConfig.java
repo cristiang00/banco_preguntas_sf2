@@ -34,6 +34,8 @@ public class GatewaySecurityConfig {
         this.jwtExtractor = jwtExtractor;
     }
 
+    // [SEGURIDAD] Descarga las claves públicas (JWKS) de Keycloak para comprobar
+    // criptográficamente que cada token es auténtico, no fue alterado y no ha expirado.
     @Bean
     public JwtDecoder jwtDecoder(
             @Value("${keycloak.jwks-url:http://localhost:8089/realms/saberpro/protocol/openid-connect/certs}") String jwksUrl) {
@@ -49,16 +51,20 @@ public class GatewaySecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationConverter jwtAuthConverter) throws Exception {
+        // [SEGURIDAD] No guardamos sesiones en memoria (STATELESS): cada petición debe
+        // traer su propio token JWT de Keycloak en la cabecera Authorization.
         http
             .csrf(AbstractHttpConfigurer::disable)
             .cors(Customizer.withDefaults())
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                // Preflight CORS, healthcheck, Swagger y catálogos públicos
+                // Rutas públicas básicas (salud del servicio, documentación Swagger y catálogos de lectura)
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/actuator/health", "/actuator/info", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/catalogos/**").permitAll()
 
+                // [SEGURIDAD - Control por Roles] Matriz de permisos en la puerta de entrada:
+                // según el rol del token (ADMINISTRADOR, REVISOR, AUTOR), deja pasar o responde 403.
                 // HU4 / HU7.S4: Asignación de revisores y pendientes -> Solo ADMINISTRADOR
                 .requestMatchers("/api/v1/revisiones/asignar", "/api/v1/revisiones/pendientes", "/api/v1/preguntas/pendientes").hasRole("ADMINISTRADOR")
                 .requestMatchers(HttpMethod.POST, "/api/v1/usuarios/**").hasRole("ADMINISTRADOR")

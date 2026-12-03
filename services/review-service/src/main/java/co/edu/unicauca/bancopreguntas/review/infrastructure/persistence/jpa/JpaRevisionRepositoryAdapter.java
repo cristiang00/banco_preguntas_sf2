@@ -22,6 +22,9 @@ import java.util.stream.Collectors;
 
 /**
  * Adaptador de Persistencia JPA para el puerto RevisionRepositoryPort (HU8).
+ *
+ * [MODIFICABILIDAD] Este es el adaptador real que guarda en PostgreSQL usando JPA.
+ * Traduce entre las tablas de BD y los objetos puros del dominio sin contaminar la lógica de negocio.
  */
 @Component
 @Primary

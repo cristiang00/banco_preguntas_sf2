@@ -11,6 +11,11 @@ import java.util.Set;
 /**
  * Política y reglas de negocio del dominio para el proceso de Revisión por Pares (HU8).
  * Clase Java PURA sin dependencias de Spring ni JPA.
+ *
+ * [MODIFICABILIDAD] Aquí viven únicamente las reglas del negocio (1 a 3 revisores,
+ * no revisar preguntas propias, exigir observación al rechazar, aprobación por consenso).
+ * Como no depende de base de datos ni de frameworks, si mañana cambiamos de PostgreSQL
+ * a otra tecnología o framework web, no hay que tocar ni una línea de estas reglas.
  */
 public class PoliticaConsensoRevision {
 

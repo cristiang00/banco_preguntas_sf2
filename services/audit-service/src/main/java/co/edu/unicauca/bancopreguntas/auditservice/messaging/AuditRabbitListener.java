@@ -31,6 +31,8 @@ public class AuditRabbitListener {
         this.objectMapper = new ObjectMapper().findAndRegisterModules();
     }
 
+    // [ESCALABILIDAD] Consume copia de cada evento desde su propia cola sin interferir
+    // con el envío de correos ni ralentizar las acciones del autor o revisor.
     @RabbitListener(queues = RabbitMQConstants.AUDIT_QUEUE)
     public void receiveMessage(String messageJson) {
         try {

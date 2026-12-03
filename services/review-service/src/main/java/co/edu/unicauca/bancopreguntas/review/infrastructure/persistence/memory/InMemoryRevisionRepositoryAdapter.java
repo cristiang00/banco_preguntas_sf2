@@ -16,6 +16,9 @@ import java.util.stream.Collectors;
  * Segundo adaptador de repositorio en memoria (InMemory) para el puerto RevisionRepositoryPort (HU8 - Subtarea 3).
  * Demuestra que la lógica de negocio y los casos de uso funcionan idénticamente sin tocar el dominio
  * ni requerir Spring Data JPA.
+ *
+ * [MODIFICABILIDAD] Permite probar o reemplazar la base de datos por almacenamiento en memoria
+ * cambiando únicamente qué adaptador se conecta al puerto, con 0 cambios en dominio y casos de uso.
  */
 @Component("inMemoryRevisionRepository")
 public class InMemoryRevisionRepositoryAdapter implements RevisionRepositoryPort {

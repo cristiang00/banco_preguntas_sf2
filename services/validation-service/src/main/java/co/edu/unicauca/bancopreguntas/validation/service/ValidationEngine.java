@@ -16,6 +16,9 @@ import java.util.stream.Collectors;
 @Service
 public class ValidationEngine {
 
+    // [MODIFICABILIDAD - Principio Abierto/Cerrado] Spring reúne automáticamente todas las
+    // clases que implementen ReglaValidacion. Para agregar una nueva regla de negocio,
+    // basta con crear una clase nueva sin tener que modificar este motor.
     private final List<ReglaValidacion> reglas;
     private final ResultadoValidacionRepository resultadoRepository;
 

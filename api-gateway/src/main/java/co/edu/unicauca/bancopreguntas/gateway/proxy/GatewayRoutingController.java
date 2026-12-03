@@ -112,6 +112,8 @@ public class GatewayRoutingController {
         Jwt verifiedJwt = extractVerifiedJwt();
 
         // 3. Preparar cabeceras hacia el microservicio (HU7.S5.2: eliminar cabeceras X-User-* inyectadas por el cliente)
+        // [SEGURIDAD - Anti-suplantación] Si alguien intenta enviar cabeceras falsas como
+        // X-User-Id o X-User-Role desde Postman, el Gateway las borra antes de reenviar la petición.
         HttpHeaders headers = new HttpHeaders();
         Enumeration<String> headerNames = request.getHeaderNames();
         if (headerNames != null) {
@@ -125,6 +127,8 @@ public class GatewayRoutingController {
         }
 
         // Propagar trazabilidad e identidad derivada exclusivamente del JWT verificado
+        // [SEGURIDAD] El Gateway reconstruye la identidad leyendo únicamente el token JWT ya
+        // verificado por Keycloak y además reenvía ese token para que el microservicio también lo valide.
         headers.set(CorrelationFilter.CORRELATION_HEADER, correlationId);
         if (verifiedJwt != null) {
             Long userId = jwtExtractor.extractUserId(verifiedJwt);

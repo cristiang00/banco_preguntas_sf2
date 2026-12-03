@@ -31,6 +31,9 @@ public class NotificationRabbitListener {
         this.objectMapper = new ObjectMapper().findAndRegisterModules();
     }
 
+    // [ESCALABILIDAD] Escucha su propia cola independiente en RabbitMQ.
+    // Si el servidor de correo está lento o este servicio se reinicia, los mensajes esperan
+    // seguros en la cola sin bloquear a los demás microservicios ni perder notificaciones.
     @RabbitListener(queues = RabbitMQConstants.NOTIFICATIONS_QUEUE)
     public void receiveMessage(String messageJson) {
         try {

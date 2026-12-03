@@ -11,6 +11,10 @@ import java.util.Optional;
 
 /**
  * Puerto de salida para la persistencia del agregado de Revisión (Hexagonal Architecture).
+ *
+ * [MODIFICABILIDAD] Funciona como un "enchufe" estándar: los casos de uso guardan y consultan
+ * revisiones usando solo esta interfaz, sin saber si por debajo los datos van a PostgreSQL,
+ * a memoria RAM o a una base NoSQL.
  */
 public interface RevisionRepositoryPort {
 

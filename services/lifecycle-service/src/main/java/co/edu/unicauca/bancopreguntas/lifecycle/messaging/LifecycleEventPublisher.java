@@ -81,6 +81,8 @@ public class LifecycleEventPublisher implements EventPublisher {
         }
 
         // 3. Despachar a microservicios distribuidos (Opción A: RabbitMQ / Fallback: HTTP con Bearer verificado)
+        // [ESCALABILIDAD] Al publicar en RabbitMQ, el cambio de estado termina rápido aunque haya
+        // picos de carga; los servicios de correo y auditoría procesan los mensajes a su propio ritmo.
         String bearerToken = ResourceServerSecurityConfig.currentBearerToken();
         try {
             String json = objectMapper.writeValueAsString(event);

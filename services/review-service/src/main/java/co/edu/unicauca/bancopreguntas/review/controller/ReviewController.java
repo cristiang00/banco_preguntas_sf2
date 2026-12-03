@@ -65,6 +65,7 @@ public class ReviewController {
     }
 
     @PostMapping("/asignar")
+    // [SEGURIDAD] Doble candado: solo quien tenga el rol ADMINISTRADOR en su token puede asignar revisores.
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     @Operation(summary = "Asignar entre 1 y 3 revisores a una pregunta en revisión (HU4 - SSCRUM-56 a SSCRUM-61)")
     @ApiResponses({
@@ -113,6 +114,7 @@ public class ReviewController {
     }
 
     @GetMapping("/asignadas")
+    // [SEGURIDAD] Solo usuarios con rol REVISOR pueden consultar sus revisiones; su ID sale del token JWT.
     @PreAuthorize("hasRole('REVISOR')")
     @Operation(summary = "Listar preguntas asignadas al revisor autenticado con paginación y filtros (HU5 / HU12)",
                description = "Permite filtrar por estado de revisión, dificultad y competencia antes de paginar para totales exactos")
@@ -222,6 +224,7 @@ public class ReviewController {
     }
 
     @GetMapping("/pregunta/{id}/historial")
+    // [SEGURIDAD] Solo AUTOR o ADMINISTRADOR entran aquí, y además el caso de uso verifica que la pregunta sea suya.
     @PreAuthorize("hasAnyRole('AUTOR', 'ADMINISTRADOR')")
     @Operation(summary = "Consultar historial de revisiones y observaciones por pregunta (HU6 - Subtareas 1 y 2)",
                description = "Agrupa revisiones por ronda con revisor, decisión, fecha, evaluaciones y observaciones. Solo el autor puede consultar.")

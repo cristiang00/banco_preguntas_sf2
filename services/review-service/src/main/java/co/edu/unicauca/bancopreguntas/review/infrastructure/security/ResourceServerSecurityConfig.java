@@ -34,6 +34,8 @@ import java.util.*;
 @EnableMethodSecurity
 public class ResourceServerSecurityConfig {
 
+    // [SEGURIDAD - Defensa en profundidad] Aunque el API Gateway ya revisó el token,
+    // este microservicio también lo valida por su cuenta contra Keycloak (no confía ciegamente).
     @Bean
     public JwtDecoder jwtDecoder(
             @Value("${keycloak.jwks-url:http://localhost:8089/realms/saberpro/protocol/openid-connect/certs}") String jwksUrl) {
@@ -92,6 +94,8 @@ public class ResourceServerSecurityConfig {
         return null;
     }
 
+    // [SEGURIDAD] La identidad del usuario se saca directamente del token JWT verificado,
+    // nunca de cabeceras sueltas ni de parámetros modificables por el usuario.
     public static Long extractUserId(Jwt jwt) {
         if (jwt == null) return null;
         Object userIdObj = jwt.getClaim("userId");
